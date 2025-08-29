@@ -92,6 +92,13 @@ static
 }
 
 static
+meas_record_lst_t fill_CARR_PDSCHMCSDist(ue_id_e2sm_t const* ue)
+{
+  assert(ue != NULL);
+  return fill_rnd_int_data();
+}
+
+static
 assoc_ht_open_t ht;
 
 typedef meas_record_lst_t (*kpm_fp)(ue_id_e2sm_t const* ue);
@@ -110,6 +117,7 @@ const kv_measure_t lst_measure[] = {
   (kv_measure_t){.key = "DRB.UEThpUl", .value =  fill_DRB_UEThpUl }, 
   (kv_measure_t){.key = "RRU.PrbTotDl", .value =  fill_RRU_PrbTotDl }, 
   (kv_measure_t){.key = "RRU.PrbTotUl", .value =  fill_RRU_PrbTotUl }, 
+  (kv_measure_t){.key = "CARR.PDSCHMCSDist", .value = fill_CARR_PDSCHMCSDist },
   }; 
   // 3GPP TS 28.552
 
@@ -600,6 +608,7 @@ ric_report_style_item_t fill_kpm_report_style_4(void)
     "DRB.UEThpUl", 
     "RRU.PrbTotDl", 
     "RRU.PrbTotUl",
+    "CARR.PDSCHMCSDist",
   };
 #elif defined NGRAN_GNB_CU 
   const char* kpm_meas[] = {
@@ -613,6 +622,7 @@ ric_report_style_item_t fill_kpm_report_style_4(void)
     "DRB.UEThpUl", 
     "RRU.PrbTotDl", 
     "RRU.PrbTotUl",
+    "CARR.PDSCHMCSDist",
   };
 #elif defined NGRAN_ENB 
   const char* kpm_meas[] = {
