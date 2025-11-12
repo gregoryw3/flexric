@@ -1271,7 +1271,7 @@ void process_format_1_message(sqlite3* db, global_e2_node_id_t const* id, kpm_in
 
     for (size_t j = 0; j < meas_data_item->meas_record_len; j++){
       meas_record_lst_t* meas_record_item = &meas_data_item->meas_record_lst[j];
-      assert(frm_1->meas_info_lst[j].label_info_lst[0].noLabel != NULL && "Currently no other labels are supported");
+     //assert(frm_1->meas_info_lst[j].label_info_lst[0].noLabel != NULL && "Currently no other labels are supported");
       to_sql_string_kpm_measRecord(id, meas_record_item, &frm_1->meas_info_lst[j], 
                                    collectStartTime, 1, NULL, NULL, NULL, incomplete_flag_str, 
                                    buffer, MAX_SQL_LENGTH);

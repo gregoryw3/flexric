@@ -199,8 +199,8 @@ MeasurementInfo-Action-List ::= SEQUENCE (SIZE(1..maxnoofMeasurementInfo)) OF Me
 MeasurementInfo-Action-Item ::= SEQUENCE {
         measName                                MeasurementTypeName,
         measID                              MeasurementTypeID                   OPTIONAL,
-        ...,
-        binRangeDef                         BinRangeDefinition                  OPTIONAL
+        binRangeDef                         BinRangeDefinition                  OPTIONAL,
+        ...
 }
 
 MeasurementCondList ::= SEQUENCE (SIZE(1..maxnoofMeasurementInfo)) OF MeasurementCondItem

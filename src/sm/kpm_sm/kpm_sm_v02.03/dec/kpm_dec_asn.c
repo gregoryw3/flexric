@@ -19,6 +19,8 @@
 #include "../ie/asn/RIC-EventTriggerStyle-Item.h"
 #include "../ie/asn/RIC-ReportStyle-Item.h"
 #include "../ie/asn/MeasurementInfo-Action-Item.h"
+#include "../ie/asn/BinRangeDefinition.h"
+#include "../ie/asn/BinRangeItem.h"
 
 #include "dec_asn/dec_ric_event_trigger_frm_1.h"
 
@@ -214,6 +216,78 @@ kpm_ind_msg_t kpm_dec_ind_msg_asn(size_t len, uint8_t const ind_msg[len])
   return ret;
 }
 
+static bin_distr_t dec_bin_range_item(const BinRangeItem_t *bin_item_asn)
+{
+  bin_distr_t bin_distr = {0};
+
+  bin_distr.bin_index = bin_item_asn->binIndex;
+
+  switch (bin_item_asn->startValue.present) {
+    case BinRangeValue_PR_valueInt:
+      bin_distr.start_value.value = INTEGER_BIN_RANGE;
+      bin_distr.start_value.int_value = bin_item_asn->startValue.choice.valueInt;
+      break;
+    case BinRangeValue_PR_valueReal:
+      bin_distr.start_value.value = REAL_BIN_RANGE;
+      bin_distr.start_value.real_value = bin_item_asn->startValue.choice.valueReal;
+      break;
+    default:
+      assert(false && "Bin Range Value not recognized.\n");
+      break;
+  }
+
+  switch (bin_item_asn->endValue.present) {
+    case BinRangeValue_PR_valueInt:
+      bin_distr.end_value.value = INTEGER_BIN_RANGE;
+      bin_distr.end_value.int_value = bin_item_asn->endValue.choice.valueInt;
+      break;
+    case BinRangeValue_PR_valueReal:
+      bin_distr.end_value.value = REAL_BIN_RANGE;
+      bin_distr.end_value.real_value = bin_item_asn->endValue.choice.valueReal;
+      break;
+    default:
+      assert(false && "Bin Range Value not recognized.\n");
+      break;
+  }
+
+  return bin_distr;
+}
+
+static bin_range_def_t dec_bin_range_def(const BinRangeDefinition_t *bin_range_asn)
+{
+  bin_range_def_t bin_range = {0};
+
+  // Bin X
+  bin_range.bin_x_lst_len = bin_range_asn->binRangeListX.list.count;
+  bin_range.bin_x_lst = calloc(bin_range.bin_x_lst_len, sizeof(bin_distr_t));
+  assert(bin_range.bin_x_lst != NULL && "Memory exhausted");
+  for (size_t i = 0; i < bin_range.bin_x_lst_len; i++) {
+    bin_range.bin_x_lst[i] = dec_bin_range_item(bin_range_asn->binRangeListX.list.array[i]);
+  }
+
+  // Bin Y
+  if (bin_range_asn->binRangeListY != NULL) {
+    bin_range.bin_y_lst_len = bin_range_asn->binRangeListY->list.count;
+    bin_range.bin_y_lst = calloc(bin_range.bin_y_lst_len, sizeof(bin_distr_t));
+    assert(bin_range.bin_y_lst != NULL && "Memory exhausted");
+    for (size_t i = 0; i < bin_range.bin_y_lst_len; i++) {
+      bin_range.bin_y_lst[i] = dec_bin_range_item(bin_range_asn->binRangeListY->list.array[i]);
+    }
+  }
+
+  // Bin Z
+  if (bin_range_asn->binRangeListZ != NULL) {
+    bin_range.bin_z_lst_len = bin_range_asn->binRangeListZ->list.count;
+    bin_range.bin_z_lst = calloc(bin_range.bin_z_lst_len, sizeof(bin_distr_t));
+    assert(bin_range.bin_z_lst != NULL && "Memory exhausted");
+    for (size_t i = 0; i < bin_range.bin_z_lst_len; i++) {
+      bin_range.bin_z_lst[i] = dec_bin_range_item(bin_range_asn->binRangeListZ->list.array[i]);
+    }
+  }
+
+  return bin_range;
+}
+
 kpm_ran_function_def_t kpm_dec_func_def_asn(size_t len, uint8_t const func_def[len])
 {
   assert(func_def != NULL);
@@ -397,9 +471,11 @@ kpm_ran_function_def_t kpm_dec_func_def_asn(size_t len, uint8_t const func_def[l
 
         // Bin Range Definition
         // not yet implemented in ASN.1
-        if (meas_item->binRangeDef != NULL)
-          assert(false && "Not yet implemented");
-
+        if (meas_item->binRangeDef != NULL) {
+          ret.ric_report_style_list[i].meas_info_for_action_lst[j].bin_range_def = calloc(1, sizeof(bin_range_def_t));
+          assert(ret.ric_report_style_list[i].meas_info_for_action_lst[j].bin_range_def != NULL && "Memory exhausted");
+          *ret.ric_report_style_list[i].meas_info_for_action_lst[j].bin_range_def = dec_bin_range_def(meas_item->binRangeDef);
+        }
       }
     }
   }
