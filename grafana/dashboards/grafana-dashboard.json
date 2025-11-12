@@ -969,8 +969,14 @@
       "type": "timeseries"
     }
   ],
+<<<<<<< HEAD
   "refresh": "1s",
   "schemaVersion": 39,
+=======
+  "preload": false,
+  "refresh": "1s",
+  "schemaVersion": 41,
+>>>>>>> 0a6deb09 (Expand KPM v2.03 ASN.1 to support Bin Range Definition)
   "tags": [],
   "templating": {
     "list": []
@@ -998,6 +1004,10 @@
   "timezone": "browser",
   "title": "E2SM-KPM",
   "uid": "cdtipm2on2f40e",
+<<<<<<< HEAD
   "version": 1,
   "weekStart": ""
+=======
+  "version": 31
+>>>>>>> 0a6deb09 (Expand KPM v2.03 ASN.1 to support Bin Range Definition)
 }

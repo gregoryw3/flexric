@@ -92,6 +92,48 @@ bool eq_kpm_bin_range_def_wrapper(void const * m0, void const * m1)
   return  eq_kpm_bin_range_def(m0, m1);
 }
 
+static bin_distr_t cp_bin_distr(const bin_distr_t *src)
+{
+  bin_distr_t dst = {0};
+
+  dst.bin_index = src->bin_index;
+  dst.start_value.value = src->start_value.value;
+
+  // start value
+  switch (dst.start_value.value)
+  {
+  case INTEGER_BIN_RANGE:
+    memcpy(&dst.start_value.int_value, &src->start_value.int_value, 4);
+    break;
+
+  case REAL_BIN_RANGE:
+    memcpy(&dst.start_value.real_value, &src->start_value.real_value, 8);
+    break;
+
+  default:
+    assert(0 != 0 && "Unknown type");
+    break;
+  }
+
+  dst.end_value.value = src->end_value.value;
+
+  // end value
+  switch (dst.end_value.value)
+  {
+  case INTEGER_BIN_RANGE:
+    memcpy(&dst.end_value.int_value, &src->end_value.int_value, 4);
+    break;
+
+  case REAL_BIN_RANGE:
+    memcpy(&dst.end_value.real_value, &src->end_value.real_value, 8);
+    break;
+
+  default:
+    break;
+  }
+
+  return dst;
+}
 
 bin_range_def_t cp_kpm_bin_range_def(const bin_range_def_t * src)
 {
@@ -107,52 +149,31 @@ bin_range_def_t cp_kpm_bin_range_def(const bin_range_def_t * src)
   dst.bin_x_lst = calloc(dst.bin_x_lst_len, sizeof(bin_distr_t));
   assert(dst.bin_x_lst != NULL && "Memory exhausted");
 
-  for (size_t i = 0; i<dst.bin_x_lst_len; i++)
-  {
-    dst.bin_x_lst[i].bin_index = src->bin_x_lst[i].bin_index;
-    dst.bin_x_lst[i].start_value.value = src->bin_x_lst[i].start_value.value;
-
-    // start value
-    switch (dst.bin_x_lst[i].start_value.value)
-    {
-    case INTEGER_BIN_RANGE:
-      memcpy(&dst.bin_x_lst[i].start_value.int_value, &src->bin_x_lst[i].start_value.int_value, 4);
-      break;
-    
-    case REAL_BIN_RANGE:
-      memcpy(&dst.bin_x_lst[i].start_value.real_value, &src->bin_x_lst[i].start_value.real_value, 8);
-      break;
-
-    default:
-      assert(0 != 0 && "Unknown type");
-      break;
-    }
-
-
-    dst.bin_x_lst[i].end_value.value = src->bin_x_lst[i].end_value.value;
-
-    // end value
-    switch (dst.bin_x_lst[i].end_value.value)
-    {
-    case INTEGER_BIN_RANGE:
-      memcpy(&dst.bin_x_lst[i].end_value.int_value, &src->bin_x_lst[i].end_value.int_value, 4);
-      break;
-    
-    case REAL_BIN_RANGE:
-      memcpy(&dst.bin_x_lst[i].end_value.real_value, &src->bin_x_lst[i].end_value.real_value, 8);
-      break;
-
-    default:
-      break;
-    }
-
+  for (size_t i = 0; i<dst.bin_x_lst_len; i++) {
+    dst.bin_x_lst[i] = cp_bin_distr(&src->bin_x_lst[i]);
   }
 
   // Bin Y
-  assert(src->bin_y_lst == NULL && "Not yet implemented");
+  if (src->bin_y_lst != NULL) {
+    dst.bin_y_lst_len = src->bin_y_lst_len;
+    dst.bin_y_lst = calloc(dst.bin_y_lst_len, sizeof(bin_distr_t));
+    assert(dst.bin_y_lst != NULL && "Memory exhausted");
+
+    for (size_t i = 0; i<dst.bin_y_lst_len; i++) {
+      dst.bin_y_lst[i] = cp_bin_distr(&src->bin_y_lst[i]);
+    }
+  }
 
   // Bin Z
-  assert(src->bin_z_lst == NULL && "Not yet implemented");
+  if (src->bin_z_lst != NULL) {
+    dst.bin_z_lst_len = src->bin_z_lst_len;
+    dst.bin_z_lst = calloc(dst.bin_z_lst_len, sizeof(bin_distr_t));
+    assert(dst.bin_z_lst != NULL && "Memory exhausted");
+
+    for (size_t i = 0; i<dst.bin_z_lst_len; i++) {
+      dst.bin_z_lst[i] = cp_bin_distr(&src->bin_z_lst[i]);
+    }
+  }
 
   return dst;
 }
