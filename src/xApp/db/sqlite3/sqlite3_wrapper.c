@@ -975,7 +975,7 @@ void to_sql_string_kpm_measRecord(global_e2_node_id_t const* id,
   uint8_t label_value = 0;  // TODO: implement the logic to get the label value if needed
 
   char* ngran_type = get_ngran_name(id->type);
-  char *name_str = cp_ba_to_str(name);
+  char *name_str = cp_ba_to_str(meas_info->meas_type.name);
 
   char bin_x_str[16] = "NULL";
   char bin_y_str[16] = "NULL";

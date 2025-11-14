@@ -152,9 +152,9 @@ void log_int_value(const meas_info_format_1_lst_t meas_info, const meas_record_l
   char *name_str = cp_ba_to_str(meas_info.meas_type.name);
   char *name_unit = get_meas_unit(name_str);
   const label_info_lst_t* label = &meas_info.label_info_lst[0];
-  if (label->distBinX != NULL && meas_record.int_val > 0) {
+  if (label->noLabel == NULL && meas_record.int_val > 0) {
     printf("%s[BinX=%d][BinY=%d][BinZ=%d] = %d %s\n", name_str, *label->distBinX, *label->distBinY, *label->distBinZ, meas_record.int_val, name_unit);
-  } else {
+  } else if (label->noLabel != NULL) {
     printf("%s = %d %s\n", name_str, meas_record.int_val, name_unit);
   }
   free(name_str);
