@@ -1,4 +1,4 @@
 [submodule "ci-scripts/common"]
 	path = ci-scripts/common
-	url = https://gitlab.eurecom.fr/oai/cn5g/oai-cn5g-common-ci.git
+	url = https://github.com/gregoryw3/oai-cn5g-common-ci.git
 	branch = develop
